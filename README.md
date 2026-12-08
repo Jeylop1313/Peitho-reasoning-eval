@@ -35,7 +35,32 @@ Each SEC analyzes a different dimension of cognitive appraisal as defined by CPM
 | Zero-shot baseline | 966 | 0.5001 | 0.3730 | 0.6334 | 0.4482 |
 | CoT baseline | 966 | 0.5138 | 0.4044 | 0.6334 | 0.4648 |
 
-Two tweets were skipped by Peitho after repeated API failures. Full reports, including per-class metrics, confusion matrices and the reasoning traces of every correct and incorrect prediction, are in `results/classification/diagnostics_output_tass2019PE/` and `results/classification/diagnostics_ablation_tass2019PE/`.
+Two tweets were skipped by Peitho after repeated API failures. The predictions and metric reports (per-class metrics, confusion matrices) are deposited in Zenodo with restricted access; `benchmarks.py` and `res_ablation_tass2019PE.py` regenerate the full diagnostic reports from the predictions.
+### Reasoning evaluation (TASS 2019 PE, 40 comments, 40 participants)
+
+Similarity between Peitho's summarized SEC traces and the human traces written under the same protocol (cosine similarity, `paraphrase-multilingual-mpnet-base-v2`; comment as unit of analysis, n = 40; paired t-test; TOST equivalence with margin dz = ±0.5). Code: `reasoning_evaluation/`.
+
+| SEC | Peitho-Human | Human-Human | p |
+|---|---|---|---|
+| Relevance | 0.582 ± 0.082 | 0.574 ± 0.107 | 0.607 |
+| Implication | 0.551 ± 0.102 | 0.547 ± 0.119 | 0.789 |
+| Coping | 0.527 ± 0.097 | 0.531 ± 0.098 | 0.754 |
+| Normative | 0.488 ± 0.105 | 0.495 ± 0.123 | 0.681 |
+| **Global** | **0.537 ± 0.068** | **0.537 ± 0.085** | **0.985** |
+
+Global: t(39) = 0.019; equivalent within the margin (TOST p = 0.002; 90% CI of the difference [−0.018, 0.018]).
+
+Discriminative capacity of the metric (Peitho-Human vs Human-Human by correspondence level): equivalence appears only when traces share comment and SEC.
+
+| Level | Peitho-Human | Human-Human | p |
+|---|---|---|---|
+| 1. Same comment, same SEC | 0.537 | 0.537 | 0.985 |
+| 2. Same comment, different SEC | 0.498 | 0.474 | 0.021 |
+| 3. Different comment, same SEC | 0.380 | 0.420 | < 0.001 |
+| 4. Different comment, different SEC | 0.354 | 0.380 | < 0.001 |
+
+Taken together with the classification results, Peitho reasons as close to humans as humans do to each other, yet does not classify better than zero-shot or CoT on the same base model.
+
 
 ## Project Structure
 
@@ -61,13 +86,13 @@ src/
 │   ├── benchmarks.py                 # Metrics and error diagnostics for the full pipeline
 │   ├── ablation.py                   # Zero-shot and CoT baselines (no CPM pipeline)
 │   ├── res_ablation_tass2019PE.py    # Metrics, error diagnostics and comparison for the baselines
-│   └── TASS2019_country_PE_train.xml # TASS 2019 Peru dataset
-results/
+│   └── TASS2019_country_PE_train.xml # TASS 2019 Peru dataset (not tracked; obtain it from the TASS organizers)
+results/                              # Not tracked by git; outputs are deposited in Zenodo
 └── classification/
     ├── raw/                              # Raw JSON outputs (not tracked by git)
     ├── diagnostics_output_tass2019PE/    # Full-pipeline reports
     └── diagnostics_ablation_tass2019PE/  # Baseline reports (zero_shot/, cot/ and comparison.md)
-analysis/                             # Reasoning evaluation (see analysis/README.md)
+reasoning_evaluation/                 # Reasoning evaluation (see reasoning_evaluation/README.md)
 ```
 
 ## Getting Started
@@ -174,7 +199,7 @@ Settings used to produce the results reported in the paper.
 - TASS 2019 PE: Peitho, zero-shot and CoT, May 2026.
 
 **Determinism**
-- Temperature 0 does not guarantee identical outputs from a hosted model, and Tavily results depend on the date of the search. Re-running the pipeline can therefore produce small differences; the reports in `results/classification/diagnostics_output_tass2019PE/` and `results/classification/diagnostics_ablation_tass2019PE/` are the reference results.
+- Temperature 0 does not guarantee identical outputs from a hosted model, and Tavily results depend on the date of the search. Re-running the pipeline can therefore produce small differences; the predictions deposited in Zenodo are the reference results.
 
 **Reports**
 - The published reports were produced by an earlier version of `benchmarks.py` and `res_ablation_tass2019PE.py` with Spanish headings. The current scripts write the same content (metrics, counts and traces) with English headings, matching the English version of Peitho. The model-written traces inside the reports are in Spanish, as produced by the model.
